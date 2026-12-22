@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-title" content="NYNY"><link rel="apple-touch-icon" href="icon.png?v=2"><link rel="icon" href="icon.png?v=2">
+<meta name="apple-mobile-web-app-title" content="NYNY"><link rel="apple-touch-icon" href="icon.png?v=3"><link rel="icon" href="icon.png?v=3">
 <title>手帖</title>
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#FBFCFB;color:#3F4549;font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 form{width:100%;max-width:340px;border:3px solid;border-radius:22px;box-shadow:4px 4px 0 #3F4549;padding:22px}h1{font-size:20px;margin:0 0 12px}
@@ -21,7 +21,7 @@ function get(){try{return localStorage.getItem(K)}catch(e){return null}}
 function set(v){try{v===null?localStorage.removeItem(K):localStorage.setItem(K,v)}catch(e){}}
 function open(raw){return crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:u(D.iv)},k,u(D.ct))}).then(function(x){return new TextDecoder().decode(x)})}
 function show(h){
-  h=h.replace(/<head>/i,function(){return '<head><meta name="apple-mobile-web-app-title" content="NYNY"><link rel="apple-touch-icon" sizes="512x512" href="icon.png?v=2"><link rel="icon" href="icon.png?v=2">'});
+  h=h.replace(/<head>/i,function(){return '<head><meta name="apple-mobile-web-app-title" content="NYNY"><link rel="apple-touch-icon" sizes="512x512" href="icon.png?v=3"><link rel="icon" href="icon.png?v=3">'});
   h=h.replace(/<\/body>(?![\s\S]*<\/body>)/i,function(){return '<p style="text-align:center;font-size:12px;margin:0 0 24px"><a href="#" style="color:#737B80" onclick="try{localStorage.removeItem(\''+K+'\')}catch(e){};location.replace(location.pathname);return false">鎖定這台裝置</a></p></body>'});
   document.open();document.write(h);document.close();
 }
