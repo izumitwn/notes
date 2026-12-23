@@ -25,7 +25,22 @@ async function privKey(raw,D){var j=JSON.parse(new TextDecoder().decode(await de
 function get(){try{return localStorage.getItem(K)}catch(e){return null}}
 function set(v){try{v===null?localStorage.removeItem(K):localStorage.setItem(K,v)}catch(e){}}
 async function open(raw){var k=await shared(await privKey(raw,D),u(D.eph));return new TextDecoder().decode(await dec(k,u(D.iv),u(D.ct)))}
-function show(h){
+/* 解鎖後先拿親友版的最新天氣（每六小時更新）；拿不到或比較舊就用原本的 */
+var WX=/(\/\*WEATHER_START\*\/)([\s\S]*?)(\/\*WEATHER_END\*\/)/;
+function wxAge(w){var a=/^(\d\d)\/(\d\d) (\d\d:\d\d)$/.exec(w&&w.updated||"");return a?(+a[1]>=7?"0":"1")+a[0]:""}
+async function fresh(h){
+  try{
+    var a=WX.exec(h);if(!a)return h;
+    var c=new AbortController(),t=setTimeout(function(){c.abort()},4000),x;
+    try{var r=await fetch("../nyc_family/index.html?t="+Date.now(),{cache:"no-store",signal:c.signal});if(!r.ok)return h;x=await r.text()}finally{clearTimeout(t)}
+    var b=WX.exec(x);if(!b)return h;
+    var o=JSON.parse(a[2]),n=JSON.parse(b[2]);if(wxAge(n)<=wxAge(o))return h;
+    n.days=Object.assign({},o.days,n.days);
+    return h.replace(WX,function(_,p,q,z){return p+JSON.stringify(n).replace(/</g,"\\u003c")+z});
+  }catch(e){return h}
+}
+function show(h){fresh(h).then(draw)}
+function draw(h){
   h=h.replace(/<head>/i,function(){return '<head><meta name="apple-mobile-web-app-title" content="NYNY"><link rel="apple-touch-icon" sizes="512x512" href="icon.png?v=4"><link rel="icon" href="icon.png?v=4">'});
   h=h.replace(/<\/body>(?![\s\S]*<\/body>)/i,function(){return '<p style="text-align:center;font-size:12px;margin:0 0 24px"><a href="#" style="color:#737B80" onclick="try{localStorage.removeItem(\''+K+'\')}catch(e){};location.replace(location.pathname);return false">鎖定這台裝置</a></p></body>'});
   document.open();document.write(h);document.close();
